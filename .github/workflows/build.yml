@@ -1,0 +1,46 @@
+name: Build Android APK
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+          cache: true
+      - name: Generate Android platform
+        run: flutter create --platforms=android --org com.raddad --project-name raddad .
+      - name: Remove generated tests
+        run: rm -rf test
+      - name: Install native Android sources
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/raddad/raddad
+          cp android-src/*.kt android/app/src/main/kotlin/com/raddad/raddad/
+      - name: Apply Android permissions and services
+        run: python3 scripts/configure_android.py
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Generate branded Android launcher icon
+        run: dart run flutter_launcher_icons
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: raddad-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

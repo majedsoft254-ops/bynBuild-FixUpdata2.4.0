@@ -1,0 +1,25 @@
+name: raddad
+description: Arabic automatic reply app by Majed Barhout with per-customer manual takeover.
+publish_to: 'none'
+version: 2.4.0+24
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/brand.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/images/brand.png
+  adaptive_icon_background: '#075A31'
+  adaptive_icon_foreground: assets/images/brand.png
+
